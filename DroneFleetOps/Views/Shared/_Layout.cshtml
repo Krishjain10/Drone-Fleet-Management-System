@@ -1,0 +1,110 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Drone Fleet Ops — Advanced fleet dispatch and mission planning platform." />
+    <meta name="theme-color" content="#070a12" />
+    <title>@ViewData["Title"] — Drone Fleet Ops</title>
+    
+    <!-- Preconnect to Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    
+    <!-- App CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="sidebar" id="sidebar" aria-label="Main Navigation">
+        <div class="sidebar-brand">
+            <span class="brand-icon" aria-hidden="true">🛩️</span>
+            <span class="brand-text">Drone Fleet Ops</span>
+        </div>
+        <ul class="sidebar-nav" role="menu">
+            <li role="none">
+                <a href="/" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")" role="menuitem">
+                    <span class="nav-icon" aria-hidden="true">📊</span>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li role="none">
+                <a href="/Drones" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Drones" ? "active" : "")" role="menuitem">
+                    <span class="nav-icon" aria-hidden="true">🤖</span>
+                    <span>Fleet Registry</span>
+                </a>
+            </li>
+            <li role="none">
+                <a href="/Missions" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Missions" ? "active" : "")" role="menuitem">
+                    <span class="nav-icon" aria-hidden="true">🎯</span>
+                    <span>Missions</span>
+                </a>
+            </li>
+            <li role="none">
+                <a href="/Maintenance" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Maintenance" ? "active" : "")" role="menuitem">
+                    <span class="nav-icon" aria-hidden="true">🔧</span>
+                    <span>Maintenance</span>
+                </a>
+            </li>
+            <li role="none">
+                <a href="/NoFlyZones" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "NoFlyZones" ? "active" : "")" role="menuitem">
+                    <span class="nav-icon" aria-hidden="true">🚫</span>
+                    <span>No-Fly Zones</span>
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <span class="version-badge">v2.0 PRO</span>
+        </div>
+    </nav>
+    
+    <div class="main-content">
+        <header class="page-header" role="banner">
+            <h1>@ViewData["Title"]</h1>
+            <div class="header-actions">
+                @RenderSection("HeaderActions", required: false)
+            </div>
+        </header>
+        
+        <main class="page-content" role="main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" role="status" aria-live="polite">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="toast toast-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="toast toast-error">@TempData["ErrorMessage"]</div>
+        }
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    
+    <!-- Toast Fade-out for TempData -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toasts = document.querySelectorAll('.toast-container .toast:not(.removing)');
+            toasts.forEach(toast => {
+                setTimeout(() => {
+                    toast.classList.add('removing');
+                    setTimeout(() => toast.remove(), 250);
+                }, 4000);
+            });
+        });
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

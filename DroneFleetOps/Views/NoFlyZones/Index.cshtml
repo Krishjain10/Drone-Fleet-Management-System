@@ -1,0 +1,63 @@
+@model List<NoFlyZone>
+@{
+    ViewData["Title"] = "Airspace / No-Fly Zones";
+}
+
+@section HeaderActions {
+    <a href="/NoFlyZones/Create" class="btn btn-primary" aria-label="Add new no-fly zone">
+        <span aria-hidden="true">+</span> Add Zone
+    </a>
+}
+
+<div class="maintenance-info glass-card" style="margin-bottom: 1.5rem;">
+    <div class="card-header" style="margin-bottom: 0.5rem;">
+        <h2 style="font-size: 1.125rem;">🛡️ Airspace Validation Engine</h2>
+    </div>
+    <p class="form-hint">
+        Routes are validated using a custom implementation of the <strong>Ray-Casting Algorithm</strong> 
+        for Point-in-Polygon checks, and <strong>Cross-Product Segments</strong> for route intersection detection.
+    </p>
+</div>
+
+<div class="nfz-grid">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state glass-card" style="grid-column: 1 / -1;">
+            <div class="empty-state-icon" aria-hidden="true">🕊️</div>
+            <h3>Airspace is Clear</h3>
+            <p>No restricted zones have been defined.</p>
+        </div>
+    }
+
+    @foreach (var zone in Model)
+    {
+        <div class="nfz-card glass-card glass-card-interactive">
+            <div class="nfz-header">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span aria-hidden="true" style="font-size: 1.25rem;">🚫</span>
+                    <h3>@zone.Name</h3>
+                </div>
+                <span class="status-badge @(zone.IsActive ? "status-active" : "status-inactive")">
+                    @(zone.IsActive ? "Active" : "Inactive")
+                </span>
+            </div>
+            
+            <div class="nfz-coords">
+                <code>@zone.PolygonCoordinates</code>
+            </div>
+            
+            <div class="nfz-actions">
+                <form method="post" asp-action="Toggle" asp-route-id="@zone.Id">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-secondary">
+                        @(zone.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                </form>
+                <form method="post" asp-action="Delete" asp-route-id="@zone.Id" onsubmit="return confirm('Are you sure you want to delete this zone?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

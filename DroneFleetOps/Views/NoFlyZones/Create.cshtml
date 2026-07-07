@@ -1,0 +1,56 @@
+@model NoFlyZone
+@{
+    ViewData["Title"] = "Add No-Fly Zone";
+}
+
+<div class="form-container">
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>🚫 Define Restricted Airspace</h2>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <ul style="margin: 0; padding-left: 1.25rem;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="name">Zone Name</label>
+                <input type="text" id="name" name="Name" class="form-input" 
+                       value="@Model?.Name" placeholder="e.g. Airport Restricted Airspace" required />
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="coords">Polygon Coordinates (JSON Array)</label>
+                <textarea id="coords" name="PolygonCoordinates" class="form-textarea" rows="6" required 
+                          placeholder='[{"Lat": 28.56,"Lng": 77.09}, {"Lat": 28.56,"Lng": 77.11}, {"Lat": 28.54,"Lng": 77.11}]'>@Model?.PolygonCoordinates</textarea>
+                <p class="form-hint">Must be a valid JSON array of objects with Lat and Lng properties. Minimum 3 points required to form a closed polygon.</p>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <div class="form-checkbox-group">
+                    <label>
+                        <input type="checkbox" name="IsActive" value="true" @(Model?.IsActive != false ? "checked" : "") /> 
+                        Zone is immediately active
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" onclick="this.disabled=true; this.textContent='Saving...'; this.form.submit();">
+                    Save No-Fly Zone
+                </button>
+                <a href="/NoFlyZones" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

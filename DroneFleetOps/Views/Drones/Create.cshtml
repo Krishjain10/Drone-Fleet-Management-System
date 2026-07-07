@@ -1,0 +1,71 @@
+@model Drone
+@{
+    ViewData["Title"] = "Add Drone";
+}
+
+<div class="form-container">
+    <div class="glass-card">
+        <div class="card-header">
+            <h2>🛸 Register New Drone</h2>
+        </div>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger" role="alert">
+                <ul style="margin: 0; padding-left: 1.25rem;">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+        }
+
+        <form method="post" asp-action="Create">
+            @Html.AntiForgeryToken()
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label for="Name">Drone Name / Callsign</label>
+                <input type="text" id="Name" name="Name" class="form-input" 
+                       value="@Model?.Name" placeholder="e.g. Delivery-Alpha-1" required aria-required="true" />
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 1.25rem;">
+                <div class="form-group">
+                    <label for="Type">Hardware Type</label>
+                    <select id="Type" name="Type" class="form-select" required aria-required="true">
+                        <option value="">-- Select Type --</option>
+                        <option value="Delivery" selected="@(Model?.Type == DroneType.Delivery)">Delivery (Package Transport)</option>
+                        <option value="Survey" selected="@(Model?.Type == DroneType.Survey)">Survey (LiDAR / Camera Mapping)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="BatteryCapacityMinutes">Battery Capacity (Minutes)</label>
+                    <input type="number" id="BatteryCapacityMinutes" name="BatteryCapacityMinutes" class="form-input" 
+                           value="@(Model?.BatteryCapacityMinutes ?? 120)" min="10" required />
+                </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label for="PayloadCapacityKg">Payload Capacity (kg)</label>
+                    <input type="number" id="PayloadCapacityKg" name="PayloadCapacityKg" class="form-input" 
+                           step="0.1" value="@(Model?.PayloadCapacityKg ?? 5.0)" required />
+                </div>
+                <div class="form-group">
+                    <label>Onboard Sensors</label>
+                    <div class="form-checkbox-group" style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                        <label><input type="checkbox" name="HasCamera" value="true" @(Model?.HasCamera == true ? "checked" : "") /> HD Camera</label>
+                        <label><input type="checkbox" name="HasLidar" value="true" @(Model?.HasLidar == true ? "checked" : "") /> LiDAR Sensor</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" onclick="this.disabled=true; this.textContent='Registering...'; this.form.submit();">
+                    <span aria-hidden="true">✓</span> Register Drone
+                </button>
+                <a href="/Drones" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

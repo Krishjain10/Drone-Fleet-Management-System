@@ -1,0 +1,86 @@
+@model DroneFleetOps.Models.ViewModels.DroneDetailViewModel
+@{
+    ViewData["Title"] = "Drone Details";
+}
+
+<div class="detail-header">
+    <a href="/Drones" class="btn btn-ghost" aria-label="Back to Fleet Registry">←</a>
+    <h2>@Model.Drone.Name</h2>
+    <span class="drone-type-badge type-@Model.Drone.Type.ToString().ToLower()">@Model.Drone.Type</span>
+    <span class="status-badge status-@Model.Drone.Status.ToString().ToLower()">@Model.Drone.Status</span>
+</div>
+
+<div class="detail-grid">
+    <!-- Stats Row -->
+    <div class="detail-stats-grid">
+        <div class="detail-stat">
+            <span class="detail-stat-label">Battery Level</span>
+            <span class="detail-stat-value">
+                <div class="battery-bar" style="margin-top: 0.25rem; margin-bottom: 0.25rem;" role="progressbar" aria-valuenow="@Model.Drone.CurrentBatteryPercent" aria-valuemin="0" aria-valuemax="100">
+                    <div class="battery-fill @(Model.Drone.CurrentBatteryPercent < 20 ? "battery-critical" : Model.Drone.CurrentBatteryPercent < 50 ? "battery-warning" : "battery-good")"
+                         style="width: @Model.Drone.CurrentBatteryPercent%"></div>
+                </div>
+                @Model.Drone.CurrentBatteryPercent.ToString("F0")%
+            </span>
+        </div>
+        <div class="detail-stat">
+            <span class="detail-stat-label">Total Flight Time</span>
+            <span class="detail-stat-value">@Model.Drone.FlightHoursTotal.ToString("F1") hrs</span>
+        </div>
+        <div class="detail-stat">
+            <span class="detail-stat-label">Current Position</span>
+            <span class="detail-stat-value"><code>@Model.Drone.CurrentLat.ToString("F4"), @Model.Drone.CurrentLng.ToString("F4")</code></span>
+        </div>
+        <div class="detail-stat">
+            <span class="detail-stat-label">Last Maintenance</span>
+            <span class="detail-stat-value">@Model.Drone.LastMaintenanceDate.ToString("MMM dd, yyyy")</span>
+        </div>
+    </div>
+
+    <!-- Active/Recent Missions -->
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>🎯 Mission History</h3>
+        </div>
+        @if (Model.MissionHistory.Count == 0)
+        {
+            <div class="empty-state">
+                <p>No missions assigned yet.</p>
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mission Name</th>
+                            <th>Status</th>
+                            <th>Distance</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.MissionHistory.OrderByDescending(x => x.CreatedAt).Take(5))
+                        {
+                            <tr>
+                                <td><a href="/Missions/Details/@m.Id" class="link">@m.Name</a></td>
+                                <td><span class="status-badge status-@m.Status.ToString().ToLower()">@m.Status</span></td>
+                                <td>@m.TotalDistanceKm.ToString("F1") km</td>
+                                <td>@m.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <div class="detail-actions">
+        <a href="/Drones/Edit/@Model.Drone.Id" class="btn btn-secondary">Edit Drone</a>
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Drone.Id" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this drone?');">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Delete Drone</button>
+        </form>
+    </div>
+</div>

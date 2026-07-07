@@ -1,0 +1,91 @@
+@model List<Drone>
+@{
+    ViewData["Title"] = "Fleet Registry";
+}
+
+@section HeaderActions {
+    <a href="/Drones/Create" class="btn btn-primary" aria-label="Add new drone">
+        <span aria-hidden="true">+</span> Add Drone
+    </a>
+}
+
+<div class="filter-bar glass-card">
+    <form method="get" class="filter-form" role="search" aria-label="Filter drones">
+        <div class="filter-group">
+            <label for="statusFilter">Status</label>
+            <select name="status" id="statusFilter" class="form-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                @foreach (var s in Enum.GetValues<DroneStatus>())
+                {
+                    <option value="@s" selected="@(ViewBag.StatusFilter?.ToString() == s.ToString())">@s</option>
+                }
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="typeFilter">Type</label>
+            <select name="type" id="typeFilter" class="form-select" onchange="this.form.submit()">
+                <option value="">All Types</option>
+                @foreach (var t in Enum.GetValues<DroneType>())
+                {
+                    <option value="@t" selected="@(ViewBag.TypeFilter?.ToString() == t.ToString())">@t</option>
+                }
+            </select>
+        </div>
+        <a href="/Drones" class="btn btn-ghost">Clear Filters</a>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="empty-state glass-card">
+        <div class="empty-state-icon" aria-hidden="true">🤖</div>
+        <h3>No drones found</h3>
+        <p>No drones match your current filters, or your fleet is empty.</p>
+        <a href="/Drones/Create" class="btn btn-primary">Add Your First Drone</a>
+    </div>
+}
+else
+{
+    <div class="drone-grid" role="list">
+        @foreach (var drone in Model)
+        {
+            <div class="drone-card glass-card glass-card-interactive" role="listitem">
+                <div class="drone-card-header">
+                    <div class="drone-icon" aria-hidden="true">@(drone.Type == DroneType.Delivery ? "📦" : "📷")</div>
+                    <div>
+                        <h3>@drone.Name</h3>
+                        <span class="drone-type-badge type-@drone.Type.ToString().ToLower()">@drone.Type</span>
+                    </div>
+                    <span class="status-badge status-@drone.Status.ToString().ToLower()">@drone.Status</span>
+                </div>
+                <div class="drone-card-stats">
+                    <div class="drone-stat">
+                        <span class="drone-stat-label">Battery</span>
+                        <div class="battery-bar" role="progressbar" aria-valuenow="@drone.CurrentBatteryPercent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="battery-fill @(drone.CurrentBatteryPercent < 20 ? "battery-critical" : drone.CurrentBatteryPercent < 50 ? "battery-warning" : "battery-good")"
+                                 style="width: @drone.CurrentBatteryPercent%"></div>
+                        </div>
+                        <span class="drone-stat-value">@drone.CurrentBatteryPercent.ToString("F0")%</span>
+                    </div>
+                    <div class="drone-stat">
+                        <span class="drone-stat-label">Payload</span>
+                        <span class="drone-stat-value">@drone.PayloadCapacityKg kg</span>
+                    </div>
+                    <div class="drone-stat">
+                        <span class="drone-stat-label">Flight Time</span>
+                        <span class="drone-stat-value">@drone.FlightHoursTotal.ToString("F1") hrs</span>
+                    </div>
+                    <div class="drone-stat">
+                        <span class="drone-stat-label">Position</span>
+                        <span class="drone-stat-value"><code>@drone.CurrentLat.ToString("F4"), @drone.CurrentLng.ToString("F4")</code></span>
+                    </div>
+                </div>
+                <div class="drone-card-actions">
+                    <a href="/Drones/Details/@drone.Id" class="btn btn-sm btn-ghost">Details</a>
+                    <a href="/Drones/Edit/@drone.Id" class="btn btn-sm btn-secondary">Edit</a>
+                    <a href="/Drones/Delete/@drone.Id" class="btn btn-sm btn-danger">Delete</a>
+                </div>
+            </div>
+        }
+    </div>
+}

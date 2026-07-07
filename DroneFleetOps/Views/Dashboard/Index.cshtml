@@ -1,0 +1,105 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Live Dashboard";
+}
+
+<div class="dashboard-stats" id="fleet-stats">
+    <div class="stat-card stat-total">
+        <div class="stat-icon">🛩️</div>
+        <div class="stat-info">
+            <span class="stat-value" id="stat-total">@Model.TotalDrones</span>
+            <span class="stat-label">Total Fleet</span>
+        </div>
+    </div>
+    <div class="stat-card stat-idle">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+            <span class="stat-value" id="stat-idle">@Model.IdleDrones</span>
+            <span class="stat-label">Idle</span>
+        </div>
+    </div>
+    <div class="stat-card stat-flight">
+        <div class="stat-icon">✈️</div>
+        <div class="stat-info">
+            <span class="stat-value" id="stat-inflight">@Model.InFlightDrones</span>
+            <span class="stat-label">In Flight</span>
+        </div>
+    </div>
+    <div class="stat-card stat-charging">
+        <div class="stat-icon">🔋</div>
+        <div class="stat-info">
+            <span class="stat-value" id="stat-charging">@Model.ChargingDrones</span>
+            <span class="stat-label">Charging</span>
+        </div>
+    </div>
+    <div class="stat-card stat-maintenance">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-info">
+            <span class="stat-value" id="stat-maintenance">@Model.MaintenanceDrones</span>
+            <span class="stat-label">Maintenance</span>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-map-container glass-card">
+        <div class="card-header">
+            <h2>🗺️ Live Fleet Map</h2>
+            <span class="live-indicator" id="live-indicator">
+                <span class="live-dot"></span> LIVE
+            </span>
+        </div>
+        <div id="drone-map" style="height: 450px; border-radius: 12px;"></div>
+    </div>
+
+    <div class="dashboard-missions glass-card">
+        <div class="card-header">
+            <h2>🎯 Active Missions</h2>
+            <a href="/Missions/Create" class="btn btn-primary btn-sm">+ New Mission</a>
+        </div>
+        <div class="mission-table-wrapper" id="active-missions-table">
+            @if (Model.ActiveMissions.Count == 0)
+            {
+                <div class="empty-state">
+                    <p>No active missions. <a href="/Missions/Create">Create one</a>.</p>
+                </div>
+            }
+            else
+            {
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Mission</th>
+                            <th>Drone</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.ActiveMissions)
+                        {
+                            <tr>
+                                <td><a href="/Missions/Details/@m.Id">@m.Name</a></td>
+                                <td>@m.DroneName</td>
+                                <td><span class="status-badge status-@m.Status.ToLower()">@m.Status</span></td>
+                                <td>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar-fill" style="width: @m.ProgressPercent%"></div>
+                                        <span class="progress-text">@m.ProgressPercent%</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const initialData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase }));
+    </script>
+    <script src="~/js/dashboard.js"></script>
+}

@@ -1,0 +1,64 @@
+@model Drone
+@{
+    ViewData["Title"] = $"Edit — {Model.Name}";
+}
+
+<div class="form-container glass-card">
+    <form method="post" asp-action="Edit" class="styled-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="name">Drone Name *</label>
+                <input type="text" name="name" id="name" class="form-input" required value="@Model.Name" />
+            </div>
+            <div class="form-group">
+                <label>Type</label>
+                <input type="text" class="form-input" disabled value="@Model.Type" />
+            </div>
+            <div class="form-group">
+                <label for="batteryCapacityMinutes">Battery Capacity (minutes) *</label>
+                <input type="number" name="batteryCapacityMinutes" id="batteryCapacityMinutes" class="form-input" required min="1" max="600" value="@Model.BatteryCapacityMinutes" />
+            </div>
+            <div class="form-group">
+                <label for="payloadCapacityKg">Payload Capacity (kg)</label>
+                <input type="number" name="payloadCapacityKg" id="payloadCapacityKg" class="form-input" step="0.1" min="0" value="@Model.PayloadCapacityKg" />
+            </div>
+            <div class="form-group">
+                <label for="currentBatteryPercent">Current Battery %</label>
+                <input type="number" name="currentBatteryPercent" id="currentBatteryPercent" class="form-input" step="0.1" min="0" max="100" value="@Model.CurrentBatteryPercent" />
+            </div>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select name="status" id="status" class="form-select">
+                    @foreach (var s in Enum.GetValues<DroneStatus>())
+                    {
+                        <option value="@s" selected="@(Model.Status == s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="currentLat">Latitude</label>
+                <input type="number" name="currentLat" id="currentLat" class="form-input" step="0.0001" value="@Model.CurrentLat" />
+            </div>
+            <div class="form-group">
+                <label for="currentLng">Longitude</label>
+                <input type="number" name="currentLng" id="currentLng" class="form-input" step="0.0001" value="@Model.CurrentLng" />
+            </div>
+            <div class="form-group form-checkbox-group">
+                <label>
+                    <input type="checkbox" name="hasCamera" value="true" @(Model.HasCamera ? "checked" : "") /> Has Camera
+                </label>
+            </div>
+            <div class="form-group form-checkbox-group">
+                <label>
+                    <input type="checkbox" name="hasLidar" value="true" @(Model.HasLidar ? "checked" : "") /> Has LiDAR
+                </label>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="/Drones" class="btn btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>

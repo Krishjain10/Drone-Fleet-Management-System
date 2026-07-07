@@ -1,0 +1,73 @@
+@model List<MaintenanceDashboardItem>
+@{
+    ViewData["Title"] = "Maintenance Dashboard";
+}
+
+
+
+<div class="maintenance-list" role="list">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state glass-card">
+            <div class="empty-state-icon" aria-hidden="true">✨</div>
+            <h3>All Drones Healthy</h3>
+            <p>Your fleet is fully operational. No drones require maintenance at this time.</p>
+        </div>
+    }
+    
+    @foreach (var item in Model)
+    {
+        string urgencyClass = item.UrgencyLevel switch
+        {
+            "Critical" => "urgency-critical",
+            "High" => "urgency-high",
+            "Medium" => "urgency-medium",
+            _ => "urgency-low"
+        };
+
+        <div class="maintenance-card glass-card @urgencyClass" role="listitem">
+            <div class="maintenance-card-header">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <h3>@item.DroneName</h3>
+                    <span class="drone-type-badge type-@item.DroneType.ToLower()">@item.DroneType</span>
+                    <span class="status-badge status-@item.Status.ToLower()">@item.Status</span>
+                </div>
+                <div class="urgency-badge @urgencyClass" aria-label="Urgency: @item.UrgencyLevel">
+                    <span class="urgency-score">@item.UrgencyScore.ToString("F1")</span>
+                    <span class="urgency-label">@item.UrgencyLevel</span>
+                </div>
+            </div>
+            
+            <div class="maintenance-stats">
+                <div class="drone-stat">
+                    <span class="drone-stat-label">Battery</span>
+                    <div class="battery-bar" role="progressbar" aria-valuenow="@item.BatteryPercent" aria-valuemin="0" aria-valuemax="100">
+                        <div class="battery-fill @(item.BatteryPercent < 20 ? "battery-critical" : item.BatteryPercent < 50 ? "battery-warning" : "battery-good")"
+                             style="width: @item.BatteryPercent%"></div>
+                    </div>
+                    <span class="drone-stat-value">@item.BatteryPercent.ToString("F0")%</span>
+                </div>
+                <div class="drone-stat">
+                    <span class="drone-stat-label">Flight Time</span>
+                    <span class="drone-stat-value">@item.FlightHoursTotal.ToString("F1") hrs</span>
+                </div>
+                <div class="drone-stat">
+                    <span class="drone-stat-label">Last Maintenance</span>
+                    <span class="drone-stat-value">@item.LastMaintenanceDate.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+            
+            <div class="maintenance-action">
+                <form method="post" asp-action="LogMaintenance" class="inline-form" onsubmit="this.querySelector('button').disabled = true;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="droneId" value="@item.DroneId" />
+                    <input type="text" name="reason" class="form-input form-input-sm" 
+                           placeholder="Enter maintenance notes..." value="Routine maintenance" required aria-label="Maintenance Notes" />
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                        <span aria-hidden="true">🔧</span> Log Maintenance
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

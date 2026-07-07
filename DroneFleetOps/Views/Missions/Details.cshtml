@@ -1,0 +1,93 @@
+@model Mission
+@{
+    ViewData["Title"] = "Mission Details";
+}
+
+<div class="detail-header">
+    <a href="/Missions" class="btn btn-ghost" aria-label="Back to Missions">←</a>
+    <h2>@Model.Name</h2>
+    <span class="status-badge status-@Model.Status.ToString().ToLower()">@Model.Status</span>
+</div>
+
+<div class="detail-grid">
+    <div class="detail-stats-grid">
+        <div class="detail-stat">
+            <span class="detail-stat-label">Assigned Drone</span>
+            <span class="detail-stat-value">
+                @if (Model.Drone != null)
+                {
+                    <a href="/Drones/Details/@Model.DroneId" class="link">@Model.Drone.Name</a>
+                }
+                else
+                {
+                    <span class="text-muted">Unassigned</span>
+                }
+            </span>
+        </div>
+        <div class="detail-stat">
+            <span class="detail-stat-label">Total Distance</span>
+            <span class="detail-stat-value"><code>@Model.TotalDistanceKm.ToString("F2") km</code></span>
+        </div>
+        <div class="detail-stat">
+            <span class="detail-stat-label">Waypoints</span>
+            <span class="detail-stat-value">@Model.Waypoints.Count</span>
+        </div>
+        <div class="detail-stat">
+            <span class="detail-stat-label">Created At</span>
+            <span class="detail-stat-value">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</span>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="card-header">
+            <h3>📍 Route Waypoints</h3>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Seq #</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var wp in Model.Waypoints.OrderBy(w => w.SequenceOrder))
+                {
+                    <tr>
+                        <td>@wp.SequenceOrder</td>
+                        <td><code>@wp.Lat.ToString("F6")</code></td>
+                        <td><code>@wp.Lng.ToString("F6")</code></td>
+                        <td>
+                            @if (wp.IsDeliveryPoint)
+                            {
+                                <span style="color: var(--accent-amber); font-weight: 600;">📦 Delivery Point</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Navigation</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Status == MissionStatus.Pending || Model.Status == MissionStatus.Assigned)
+    {
+        <div class="detail-actions">
+            @if (Model.Status == MissionStatus.Assigned)
+            {
+                <form method="post" asp-action="Start" asp-route-id="@Model.Id" onsubmit="this.querySelector('button').disabled = true;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary"><span aria-hidden="true">▶</span> Start Mission</button>
+                </form>
+            }
+            <form method="post" asp-action="Delete" asp-route-id="@Model.Id" onsubmit="return confirm('Are you sure you want to delete this mission?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger">Delete Mission</button>
+            </form>
+        </div>
+    }
+</div>

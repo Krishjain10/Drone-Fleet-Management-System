@@ -1,0 +1,65 @@
+@model List<Mission>
+@{
+    ViewData["Title"] = "Mission Control";
+}
+
+@section HeaderActions {
+    <a href="/Missions/Create" class="btn btn-primary" aria-label="Plan new mission">
+        <span aria-hidden="true">+</span> New Mission
+    </a>
+}
+
+<div class="missions-list">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state glass-card">
+            <div class="empty-state-icon" aria-hidden="true">🎯</div>
+            <h3>No missions found</h3>
+            <p>You haven't planned any missions yet. Create one to assign a drone and begin operations.</p>
+            <a href="/Missions/Create" class="btn btn-primary">Plan Your First Mission</a>
+        </div>
+    }
+    else
+    {
+        <div class="glass-card" style="padding: 0; overflow-x: auto;">
+            <table class="data-table" role="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Mission Name</th>
+                        <th scope="col">Drone</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Waypoints</th>
+                        <th scope="col">Distance</th>
+                        <th scope="col">Created</th>
+                        <th scope="col" style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td><a href="/Missions/Details/@m.Id" class="link"><strong>@m.Name</strong></a></td>
+                            <td>@(m.Drone?.Name ?? "<span class='text-muted'>Unassigned</span>")</td>
+                            <td><span class="status-badge status-@m.Status.ToString().ToLower()">@m.Status</span></td>
+                            <td><span class="text-muted">@m.Waypoints.Count pts</span></td>
+                            <td><code>@m.TotalDistanceKm.ToString("F1") km</code></td>
+                            <td><span class="text-muted">@m.CreatedAt.ToString("MMM dd, HH:mm")</span></td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <a href="/Missions/Details/@m.Id" class="btn btn-sm btn-ghost">View</a>
+                                @if (m.Status == MissionStatus.Assigned)
+                                {
+                                    <form method="post" asp-action="Start" asp-route-id="@m.Id" style="display:inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-primary" title="Start Mission">
+                                            <span aria-hidden="true">▶</span> Start
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

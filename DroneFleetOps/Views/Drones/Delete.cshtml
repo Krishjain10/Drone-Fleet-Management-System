@@ -1,0 +1,31 @@
+@model Drone
+@{
+    ViewData["Title"] = $"Delete — {Model.Name}";
+}
+
+<div class="form-container glass-card">
+    <div class="delete-confirmation">
+        <div class="delete-icon">⚠️</div>
+        <h2>Delete Drone?</h2>
+        <p>Are you sure you want to permanently delete <strong>@Model.Name</strong> (@Model.Type)?</p>
+        <p class="delete-warning">This will also delete all associated mission assignments, maintenance logs, and telemetry data.</p>
+        <div class="drone-card-stats" style="margin: 1.5rem 0;">
+            <div class="drone-stat">
+                <span class="drone-stat-label">Status</span>
+                <span class="status-badge status-@Model.Status.ToString().ToLower()">@Model.Status</span>
+            </div>
+            <div class="drone-stat">
+                <span class="drone-stat-label">Flight Hours</span>
+                <span class="drone-stat-value">@Model.FlightHoursTotal.ToString("F1") hrs</span>
+            </div>
+        </div>
+        <form method="post" asp-action="Delete">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="form-actions">
+                <button type="submit" class="btn btn-danger">🗑️ Yes, Delete</button>
+                <a href="/Drones" class="btn btn-ghost">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
